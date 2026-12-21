@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edison Insight Layer · Sample prototype</title>
+<style>
+:root{--blue:#0054B8;--yellow:#FEB909;--ink:#191B22;--mid:#010109;--eblue:#002BDC;--sky:#2CB0FC;--ice:#D4F0FC;--bg:#F4F7FB;--line:#E2E8F0;--muted:#5B6474;--green:#1E8E5A;--red:#C0392B;--amber:#B7791F}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+.top{height:56px;background:var(--mid);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:16px}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--sky));display:grid;place-items:center;font-size:14px}
+.brand small{font-weight:normal;color:#AFC3DA;font-size:13px}
+.tag{background:var(--yellow);color:var(--mid);font-size:12px;font-weight:bold;padding:5px 10px;border-radius:20px}
+.app{display:flex;min-height:calc(100vh - 56px)}
+nav{width:220px;background:#fff;border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:11px 14px;border-radius:10px;font-size:14px;color:var(--ink)}
+nav button:hover{background:var(--ice)}
+nav button.on{background:var(--blue);color:#fff;font-weight:bold}
+nav .ico{width:22px;text-align:center}
+nav .sp{flex:1}
+nav .note{font-size:11.5px;color:var(--muted);padding:10px;border-top:1px solid var(--line)}
+main{flex:1;padding:28px 36px 60px;max-width:1240px}
+.screen{display:none;animation:fade .35s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:0 0 4px}
+h1 .hl{color:var(--blue)}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.illus{font-size:12px;color:var(--muted);margin-top:18px;display:flex;align-items:center;gap:6px}
+.illus::before{content:"ⓘ";color:var(--blue)}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;margin-right:6px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill{display:inline-block;font-size:12px;font-weight:bold;padding:3px 10px;border-radius:20px}
+.p-high{background:#E6F0FB;color:var(--blue)}
+.p-med{background:#FFF5D6;color:#8A6400}
+.p-risk{background:#FDE8E6;color:var(--red)}
+.p-new{background:#E3F6EC;color:var(--green)}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:bold}
+.btn-p{background:var(--blue);color:#fff}
+.btn-p:hover{background:var(--eblue)}
+.btn-y{background:var(--yellow);color:var(--mid)}
+.btn-o{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-o:hover{border-color:var(--blue);color:var(--blue)}
+
+/* start */
+#s-start{min-height:calc(100vh - 160px);display:none;place-items:center}
+#s-start.on{display:grid}
+.hero{max-width:760px;text-align:center}
+.hero .eyebrow{color:var(--blue);font-weight:bold;letter-spacing:.12em;font-size:12px}
+.hero h1{font-size:40px;line-height:1.15;margin:14px 0}
+.hero p{color:var(--muted);font-size:18px}
+.helpers{display:flex;gap:12px;justify-content:center;margin:26px 0}
+.helpers div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:14px}
+.helpers b{color:var(--blue)}
+
+/* inbox */
+.strip{background:var(--ice);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:16px 0;display:flex;gap:10px;align-items:center;font-size:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer;transition:background .15s}
+tr.row:hover{background:#F7FAFE}
+tr.row.featured{background:#FFFBEB}
+.name{font-weight:bold}
+.small{font-size:13px;color:var(--muted)}
+.next{color:var(--blue);font-weight:bold;font-size:14px}
+
+/* profile */
+.grid2{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+.label{font-size:11.5px;font-weight:bold;letter-spacing:.1em;color:var(--blue);text-transform:uppercase;margin-bottom:8px}
+.tags span{display:inline-block;background:var(--ice);color:var(--mid);border-radius:8px;padding:5px 10px;font-size:13px;margin:0 6px 6px 0}
+.quote{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px;margin:10px 0;border-left:3px solid var(--sky)}
+.meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--green);margin-top:10px}
+.timeline{display:flex;gap:0;margin-top:14px}
+.timeline div{flex:1;border-top:3px solid var(--line);padding-top:8px;font-size:12.5px;color:var(--muted)}
+.timeline div.done{border-color:var(--blue);color:var(--ink)}
+.timeline div.now{border-color:var(--yellow);color:var(--ink);font-weight:bold}
+.insight{background:linear-gradient(160deg,#fff 0%,#F2F8FE 100%);border:2px solid var(--blue)}
+.irow{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.irow:last-of-type{border-bottom:0}
+.irow b{font-size:11.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding-top:2px}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.wa{margin-top:16px;background:#E9F7EF;border:1px solid #BFE6CF;border-radius:12px;padding:14px;display:none}
+.wa.on{display:block;animation:fade .3s}
+.wa textarea{width:100%;border:1px solid #BFE6CF;border-radius:8px;padding:10px;font-family:inherit;font-size:14px;resize:vertical;min-height:84px;background:#fff}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;transition:transform .3s;z-index:50}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+/* compare */
+.cmp th:not(:first-child),.cmp td:not(:first-child){text-align:left}
+.cmp td:first-child{font-weight:bold;width:170px}
+.cmp th.ed{color:var(--blue)}
+.src{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.conf{font-weight:bold}
+.conf.h{color:var(--green)}.conf.m{color:var(--amber)}
+.hl-cell{background:#FFF8E1}
+.grid-cmp{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin-top:18px}
+.talk{background:var(--mid);color:#fff;border:0}
+.talk .label{color:var(--yellow)}
+.phone{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+.phone .li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.phone .li:last-child{border:0}
+.phone .li span:first-child{width:20px;color:var(--blue);text-align:center}
+
+/* dashboard */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{border:0;background:none;padding:10px 16px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--blue);border-color:var(--blue);font-weight:bold}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-height:150px;animation:fade .35s}
+.tile .k{font-size:11.5px;font-weight:bold;letter-spacing:.1em;color:var(--muted)}
+.tile .v{font-size:30px;font-weight:bold;margin:6px 0 2px;color:var(--ink)}
+.tile .v.blue{color:var(--blue)}
+.tile .d{font-size:13.5px;color:var(--muted)}
+.tile.alert{border-left:4px solid var(--red)}
+.tile.pos{border-left:4px solid var(--green)}
+.tile ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.tile ul li{margin-bottom:6px}
+.bar{height:8px;background:var(--line);border-radius:6px;margin-top:10px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:6px}
+.bar .goal{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--yellow)}
+.conf-tag{display:inline-block;font-size:11px;background:#FFF5D6;color:#8A6400;border-radius:6px;padding:2px 7px;margin-top:6px;font-weight:bold}
+svg.spark{width:100%;height:42px;margin-top:6px}
+
+/* ask */
+.ask{margin-top:22px;background:#fff;border:2px solid var(--sky);border-radius:16px;padding:18px 20px}
+.ask h3{margin:0 0 4px;font-size:17px}
+.ask .row2{display:flex;gap:10px;margin-top:12px}
+.ask input{flex:1;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit}
+.ask input:focus{outline:2px solid var(--sky);border-color:transparent}
+.qs{margin-top:10px}
+.answer{margin-top:14px;background:var(--bg);border-radius:12px;padding:14px 16px;font-size:14.5px;display:none}
+.answer.on{display:block}
+.answer .who{font-size:11.5px;font-weight:bold;color:var(--blue);letter-spacing:.08em;margin-bottom:6px}
+.answer ul{margin:6px 0 0;padding-left:18px}
+.answer .basis{font-size:12px;color:var(--muted);margin-top:10px}
+.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:4px;animation:blink 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+.backbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.link{border:0;background:none;color:var(--blue);font-size:14px;padding:0}
+@media (max-width:1100px){.grid2,.grid-cmp{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}nav{width:64px}nav button .t,nav .note{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="logo">✦</div>Edison Insight Layer <small>· Sample prototype by JoulesLabs</small></div>
+  <div class="tag">Illustrative data. All names, projects and figures are fictional.</div>
+</header>
+
+<div class="app">
+  <nav id="nav">
+    <button data-go="start"><span class="ico">⌂</span><span class="t">Start</span></button>
+    <button data-go="inbox"><span class="ico">☰</span><span class="t">Lead inbox</span></button>
+    <button data-go="profile"><span class="ico">◉</span><span class="t">Lead profile</span></button>
+    <button data-go="compare"><span class="ico">⇄</span><span class="t">Competitor compare</span></button>
+    <button data-go="dash"><span class="ico">▦</span><span class="t">Insight Dashboard</span></button>
+    <div class="sp"></div>
+    <div class="note">Sample prototype to show what this could look like. Not connected to any Edison system.</div>
+  </nav>
+
+  <main>
+  <!-- 0 START -->
+  <section class="screen" id="s-start">
+    <div class="hero">
+      <div class="eyebrow">LIVE WALKTHROUGH WITH SAMPLE DATA</div>
+      <h1>One Connected AI Layer, Inside Edison's <span style="color:var(--blue)">Current Tools</span></h1>
+      <p>Follow one lead, Mr. Karim, from the inbox to the management dashboard.</p>
+      <div class="helpers">
+        <div><b>1 · Capture</b> AI Capture Assistant</div>
+        <div><b>2 · Compare</b> AI Market Intelligence</div>
+        <div><b>3 · Act</b> AI Follow-up Support</div>
+      </div>
+      <button class="btn btn-p" style="padding:14px 28px;font-size:16px" data-go="inbox">Start demo →</button>
+      <div class="illus" style="justify-content:center">Illustrative data. All names, projects and figures are fictional.</div>
+    </div>
+  </section>
+
+  <!-- 1 INBOX -->
+  <section class="screen" id="s-inbox">
+    <h1>Today's leads, <span class="hl">ranked by AI</span></h1>
+    <p class="sub">Sales view · Monday, 21 December</p>
+    <div>
+      <span class="chip on" data-f="all">All</span>
+      <span class="chip" data-f="call">Call today</span>
+      <span class="chip" data-f="risk">At risk</span>
+      <span class="chip" data-f="new">New</span>
+    </div>
+    <div class="strip">🔔 <span><b>14 leads return this week.</b> Reminders are set on each return date.</span></div>
+    <div class="card" style="padding:4px 6px">
+      <table>
+        <thead><tr><th>Lead</th><th>Area</th><th>Budget</th><th>Latest</th><th>AI priority</th><th>Next step</th></tr></thead>
+        <tbody id="leadRows">
+          <tr class="row featured" data-tags="all call" data-go="profile">
+            <td><div class="name">Mr. Karim</div><div class="small">3-bedroom flat</div></td><td>Uttara</td><td>BDT 2.5 cr</td>
+            <td>Back from travel today</td><td><span class="pill p-high">High</span></td><td class="next">Call today →</td></tr>
+          <tr class="row" data-tags="all" data-toast="Visit reminder ready for Ms. Nusrat (sample)">
+            <td><div class="name">Ms. Nusrat</div><div class="small">Site visit lead</div></td><td>Bashundhara</td><td>BDT 1.8 cr</td>
+            <td>Site visit booked Saturday</td><td><span class="pill p-med">Medium</span></td><td class="next">Send visit reminder</td></tr>
+          <tr class="row" data-tags="all risk" data-toast="WhatsApp follow-up drafted for Mr. Rahman (sample)">
+            <td><div class="name">Mr. Rahman</div><div class="small">Price-sensitive</div></td><td>Mirpur</td><td>BDT 1.2 cr</td>
+            <td>No reply for 9 days</td><td><span class="pill p-risk">At risk</span></td><td class="next">Send WhatsApp follow-up</td></tr>
+          <tr class="row" data-tags="all new call" data-toast="First call scheduled for Mr. and Mrs. Hossain (sample)">
+            <td><div class="name">Mr. and Mrs. Hossain</div><div class="small">Facebook enquiry, 20 min ago</div></td><td>Uttara</td><td>BDT 3.0 cr</td>
+            <td>New enquiry from Facebook</td><td><span class="pill p-new">New</span></td><td class="next">First call within 1 hour</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="illus">Illustrative data. All names, projects and figures are fictional.</div>
+  </section>
+
+  <!-- 2 PROFILE -->
+  <section class="screen" id="s-profile">
+    <div class="backbar"><button class="link" data-go="inbox">← Lead inbox</button><span class="pill p-high">High priority · Call today</span></div>
+    <h1>Mr. Karim <span style="font-weight:normal;color:var(--muted);font-size:18px">· Uttara · Family buyer</span></h1>
+    <p class="sub">First enquiry: Facebook ad, "Edison · Uttara · New launch"</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="label">1 · Capture · From the first call (Day 1)</div>
+        <div class="quote">"Looking for a 3-bedroom flat in Uttara for my family. A rooftop pool matters to my children. Project X offered 10% off for early booking. I travel for Umrah next week and will be back on 21 December."</div>
+        <div class="small" style="margin-bottom:8px">Call summary, Bangla and English, 6 min 40 s</div>
+        <div class="tags"><span>3 bedrooms</span><span>Rooftop pool</span><span>Handover 2027</span><span>Budget about BDT 2.5 cr</span><span>Married, two children</span></div>
+        <div class="strip" style="margin:10px 0 0">📅 <span><b>Return date: 21 Dec.</b> Reminder set, due today.</span></div>
+        <div class="meta">✓ Captured by AI Capture Assistant · Confirmed by salesperson</div>
+        <div class="timeline">
+          <div class="done">Day 1 · First call</div>
+          <div class="done">Day 5 · Travel</div>
+          <div class="now">Today · Back home</div>
+          <div>Next · Site visit</div>
+        </div>
+      </div>
+      <div class="card insight">
+        <div class="label">3 · Act · Insight card</div>
+        <div class="irow"><b>Customer profile</b><span>Family buyer, Uttara, BDT 2.5 crore, 3 bedrooms</span></div>
+        <div class="irow"><b>Mood and interest</b><span>Positive, but price-sensitive</span></div>
+        <div class="irow"><b>Leaning towards</b><span>Project X premium package in the same area</span></div>
+        <div class="irow"><b>Likely question</b><span>"Why should I pay more than Project X?"</span></div>
+        <div class="irow"><b>Suggested answer</b><span>Earlier handover, build quality, rooftop amenities</span></div>
+        <div class="irow"><b>Next best action</b><span><b style="color:var(--blue);font-size:14px;letter-spacing:0;text-transform:none">Call today; offer a site visit this weekend</b></span></div>
+        <div class="actions">
+          <button class="btn btn-p" data-toast="Calling Mr. Karim… (sample, no real call is placed)">📞 Call now</button>
+          <button class="btn btn-y" id="waBtn">💬 Draft WhatsApp message</button>
+          <button class="btn btn-o" data-toast="Reminder set: site visit follow-up on Saturday (sample)">⏰ Set reminder</button>
+        </div>
+        <div class="wa" id="wa">
+          <div class="label" style="color:var(--green)">WhatsApp draft · review before sending</div>
+          <textarea id="waText"></textarea>
+          <div class="actions" style="margin-top:10px">
+            <button class="btn btn-p" data-toast="Draft approved (sample, nothing is sent)">Approve draft</button>
+            <button class="btn btn-o" data-go="compare">See competitor compare →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="illus">Illustrative data. All names, projects and figures are fictional.</div>
+  </section>
+
+  <!-- 3 COMPARE -->
+  <section class="screen" id="s-compare">
+    <div class="backbar"><button class="link" data-go="profile">← Mr. Karim</button><span class="small">Updated weekly · Edison's central competitor database</span></div>
+    <h1>Uttara, Sector 15 · <span class="hl">Edison vs nearby projects</span></h1>
+    <p class="sub">2 · Compare · AI Market Intelligence</p>
+    <div class="grid-cmp">
+      <div class="card" style="padding:6px 8px">
+        <table class="cmp">
+          <thead><tr><th></th><th class="ed">Edison Project A</th><th>Project X</th><th>Project Y</th></tr></thead>
+          <tbody>
+            <tr><td>Price level</td><td>Base</td><td>+5% vs Edison<span class="src">Field visit note, 12 Dec · <span class="conf h">High</span></span></td><td>−3% vs Edison<span class="src">Public listing, 9 Dec · <span class="conf m">Medium</span></span></td></tr>
+            <tr><td>Current offer</td><td>Flexible instalments</td><td class="hl-cell"><b>10% early-booking offer</b><span class="src">Facebook ad, 15 Dec · <span class="conf m">Medium</span></span></td><td>Free car parking<span class="src">Brochure photo, 10 Dec · <span class="conf h">High</span></span></td></tr>
+            <tr><td>Handover</td><td class="hl-cell"><b>2027</b></td><td>2028<span class="src">Signboard photo, 12 Dec · <span class="conf h">High</span></span></td><td>2028<span class="src">News article, 3 Dec · <span class="conf m">Medium</span></span></td></tr>
+            <tr><td>Rooftop amenities</td><td class="hl-cell"><b>Pool, garden, gym</b></td><td>Pool<span class="src">Brochure photo, 12 Dec · <span class="conf h">High</span></span></td><td>Garden, gym (new)<span class="src">Field visit note, 18 Dec · <span class="conf h">High</span></span></td></tr>
+            <tr><td>Parking</td><td>1 per flat</td><td>1 per flat<span class="src">Field visit note, 12 Dec · <span class="conf h">High</span></span></td><td>1 per flat, free<span class="src">Brochure photo, 10 Dec · <span class="conf h">High</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card talk">
+          <div class="label">Talking point for Mr. Karim</div>
+          <div style="font-size:15px">"Project X's 10% offer is strong. With Edison, your family moves in a year earlier, in 2027, and gets the rooftop pool your children asked for, plus a garden and gym. Shall we show you the rooftop this weekend?"</div>
+        </div>
+        <div class="phone">
+          <div class="label">Latest field note · 18 Dec</div>
+          <div class="li"><span>●</span><span>Voice note 0:42 · "Project Y adds rooftop gym"</span></div>
+          <div class="li"><span>▣</span><span>Photo: signboard and brochure</span></div>
+          <div class="li"><span>⌖</span><span>Location: Uttara, Sector 15</span></div>
+          <div class="li"><span>✓</span><span>AI read the offer and amenities, added to the database</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px"><button class="btn btn-p" data-go="dash">Open Edison Insight Dashboard →</button></div>
+    <div class="illus">Illustrative data. All names, projects and figures are fictional. Each item shows its source and confidence level.</div>
+  </section>
+
+  <!-- 4 DASHBOARD -->
+  <section class="screen" id="s-dash">
+    <h1>Edison Insight Dashboard</h1>
+    <p class="sub">One view for every head of department · Week of 21 December</p>
+    <div class="tabs" id="tabs">
+      <button data-t="mgmt" class="on">Management</button>
+      <button data-t="sales">Sales</button>
+      <button data-t="mkt">Marketing</button>
+      <button data-t="design">Design and Product</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="ask">
+      <h3>✦ Ask Edison Insight</h3>
+      <div class="small">Ask a question in plain words. Answers come from this week's sample data.</div>
+      <div class="qs">
+        <span class="chip" data-q="Which leads are at risk this week?">Which leads are at risk this week?</span>
+        <span class="chip" data-q="What is Project X offering in Uttara?">What is Project X offering in Uttara?</span>
+        <span class="chip" data-q="Who should I call first today?">Who should I call first today?</span>
+      </div>
+      <form class="row2" id="askForm">
+        <input id="askIn" placeholder="Type a question, for example: How are we tracking against the quarter target?" autocomplete="off">
+        <button class="btn btn-p" type="submit">Ask</button>
+      </form>
+      <div class="answer" id="answer"></div>
+    </div>
+    <div class="illus">Illustrative figures. Each forecast shows its confidence level.</div>
+  </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* navigation */
+function go(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){go(g.dataset.go);return}
+  const t=e.target.closest('[data-toast]'); if(t){toast(t.dataset.toast)}
+});
+let tt; function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+
+/* inbox filters */
+$$('[data-f]').forEach(c=>c.onclick=()=>{
+  $$('[data-f]').forEach(x=>x.classList.toggle('on',x===c));
+  $$('#leadRows tr').forEach(r=>r.style.display=r.dataset.tags.split(' ').includes(c.dataset.f)?'':'none');
+});
+
+/* whatsapp draft with typing */
+const waMsg="Welcome back, Mr. Karim. As discussed, our Uttara project offers a rooftop pool and handover in 2027. Would a site visit this weekend suit you?";
+$('#waBtn').onclick=()=>{
+  $('#wa').classList.add('on'); const ta=$('#waText'); ta.value=''; let i=0;
+  const iv=setInterval(()=>{ta.value=waMsg.slice(0,++i); if(i>=waMsg.length)clearInterval(iv)},14);
+};
+
+/* dashboard data */
+const spark=(pts,color='#0054B8')=>{const w=200,h=40,max=Math.max(...pts),min=Math.min(...pts);
+  const d=pts.map((p,i)=>`${(i/(pts.length-1))*w},${h-4-((p-min)/(max-min||1))*(h-8)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="2.5" points="${d}"/></svg>`};
+const bar=(pct,goal)=>`<div class="bar"><i style="width:${pct}%"></i>${goal?`<span class="goal" style="left:${goal}%"></span>`:''}</div>`;
+const T={
+ mgmt:[
+  {k:'PROGRESS',v:'5.1%',c:'blue',d:'conversion this month; goal 8–9%',x:bar(51,85)+'<div class="small" style="margin-top:4px">Scale 0–10% · yellow mark = goal</div>'},
+  {k:'TRENDS',v:'↑ 6%',d:'competitor prices in Uttara, last 30 days',x:spark([100,101,101,102,103,104,106])},
+  {k:'FORECAST',v:'BDT 430 cr',d:'quarter outlook vs 470 cr target',x:bar(91.5)+'<span class="conf-tag">Medium confidence</span>'},
+  {k:'ALERTS',cls:'alert',list:['14 leads return this week','New competitor offer in Uttara']},
+  {k:'POSITIVE INSIGHT',cls:'pos',v:'2×',d:'Weekend site visits convert 2× better. Plan more weekend visit slots.'},
+  {k:'WHAT EACH HEAD GETS',list:['Sales: who to call next, and leads at risk','Marketing: campaigns that bring buyers who book','Design and Product: what buyers want','Management: forecast, trends, early warnings']}
+ ],
+ sales:[
+  {k:'PROGRESS',v:'62 of 140',c:'blue',d:'follow-ups done this week',x:bar(44)},
+  {k:'TRENDS',v:'40% → 71%',d:'enquiries answered within 1 hour',x:spark([40,46,52,58,63,68,71])},
+  {k:'FORECAST',v:'About 18',d:'bookings likely this month',x:'<span class="conf-tag">Medium confidence</span>'},
+  {k:'ALERTS',cls:'alert',list:['6 leads at risk: no reply for 7+ days','14 leads return this week']},
+  {k:'POSITIVE INSIGHT',cls:'pos',v:'Return day',d:'Calls on a buyer\'s return date get the best response.'},
+  {k:'TOP CALLS TODAY',list:['Mr. Karim, Uttara: back today','Mr. and Mrs. Hossain, Uttara: new enquiry','Mr. Rahman, Mirpur: at risk']}
+ ],
+ mkt:[
+  {k:'PROGRESS',v:'1,240',c:'blue',d:'enquiries this month; 5.1% booked',x:bar(51,85)+'<div class="small" style="margin-top:4px">Scale 0–10% · yellow mark = goal</div>'},
+  {k:'TRENDS',v:'Google',d:'Google enquiries book more often than Facebook enquiries',x:spark([3.2,3.6,4.1,4.4,4.9,5.3,5.8],'#2CB0FC')},
+  {k:'FORECAST',v:'About 9',d:'bookings next month from the Uttara campaign',x:'<span class="conf-tag">Medium confidence</span>'},
+  {k:'ALERTS',cls:'alert',list:['New 10% early-booking offer nearby (Project X)','Project Y promotes free parking']},
+  {k:'POSITIVE INSIGHT',cls:'pos',v:'Video ads',d:'Video ads bring buyers who visit sites more often.'},
+  {k:'WHAT BUYERS ASK',list:['Handover date','Rooftop amenities','Instalment plans']}
+ ],
+ design:[
+  {k:'PROGRESS',v:'860',c:'blue',d:'calls with buyer wishes captured',x:bar(72)},
+  {k:'TRENDS',v:'41%',d:'of Uttara calls ask for a rooftop pool',x:spark([22,25,29,31,35,38,41])},
+  {k:'FORECAST',v:'3-bedroom',d:'demand in Uttara stays strong for the next 2 quarters',x:'<span class="conf-tag">Medium confidence</span>'},
+  {k:'ALERTS',cls:'alert',list:['Two nearby projects added a rooftop gym','Project Y adds a rooftop garden']},
+  {k:'POSITIVE INSIGHT',cls:'pos',v:'Handover',d:'Edison\'s handover dates are rated better than nearby projects.'},
+  {k:'TOP BUYER WISHES',list:['Rooftop pool','Children\'s play area','Two parking spaces']}
+ ]};
+function renderTab(t){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#tiles').innerHTML=T[t].map(o=>`<div class="tile ${o.cls||''}"><div class="k">${o.k}</div>
+   ${o.v?`<div class="v ${o.c||''}">${o.v}</div>`:''}${o.d?`<div class="d">${o.d}</div>`:''}
+   ${o.list?`<ul>${o.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}${o.x||''}</div>`).join('');
+}
+$$('#tabs button').forEach(b=>b.onclick=()=>renderTab(b.dataset.t));
+renderTab('mgmt');
+
+/* Ask Edison Insight: answers from the sample data in this page (offline) */
+const A=[
+ {m:/risk|losing|lost|hold|cold/i,a:`<b>6 leads are at risk this week.</b> The three to act on first:<ul>
+   <li><b>Mr. Rahman</b>, Mirpur, BDT 1.2 cr: no reply for 9 days. Suggest a WhatsApp follow-up with the instalment plan.</li>
+   <li>A Bashundhara lead: comparing with a project that offers free parking. Suggest sharing the parking plan.</li>
+   <li>An Uttara lead: asked about handover twice. Suggest confirming the 2027 date in writing.</li></ul>`,b:'Lead inbox and call records'},
+ {m:/project x|competitor|offer|uttara/i,a:`<b>Project X</b> in Uttara, Sector 15 is running a <b>10% early-booking offer</b> (seen in a Facebook ad, 15 Dec, medium confidence). Its price level is about 5% above Edison Project A, with handover in 2028 and a rooftop pool.<br><br>Edison's strengths in reply: <b>handover a year earlier (2027)</b>, and a rooftop pool, garden and gym.`,b:'Competitor database: field visit notes, ads and brochure photos'},
+ {m:/call|first|today|priority|who/i,a:`<b>Call Mr. Karim first.</b> He returns from travel today, wants a rooftop pool and 2027 handover, and is comparing with Project X's offer. Suggested next step: offer a site visit this weekend.<ul>
+   <li>Then <b>Mr. and Mrs. Hossain</b>, Uttara: new Facebook enquiry, call within 1 hour.</li>
+   <li>Then <b>Mr. Rahman</b>, Mirpur: at risk, no reply for 9 days.</li></ul>`,b:'Lead inbox, reminders and insight cards'},
+ {m:/target|forecast|quarter|470|revenue|sales/i,a:`The quarter outlook is <b>BDT 430 crore against a 470 crore target</b> (medium confidence). Closing the gap depends mostly on the 14 leads returning this week and on more weekend site visits, which convert 2× better.`,b:'Dashboard forecast and lead pipeline'},
+ {m:/conver|book|rate|goal/i,a:`Conversion is <b>5.1% this month</b>, against Edison's goal of 8–9%. The strongest levers in the sample data: calling buyers on their return date, and booking more weekend site visits.`,b:'Dashboard progress and positive insights'},
+ {m:/campaign|marketing|facebook|google|ad/i,a:`<b>Google enquiries book more often than Facebook enquiries</b> this month, and video ads bring buyers who visit sites more often. The Uttara campaign is likely to bring about 9 bookings next month (medium confidence).`,b:'Marketing tab: enquiries by source'},
+ {m:/design|product|want|wish|amenit|pool|bedroom/i,a:`Top buyer wishes this month: <b>rooftop pool</b> (asked in 41% of Uttara calls), a children's play area, and two parking spaces. Demand for <b>3-bedroom flats</b> in Uttara is likely to stay strong for the next 2 quarters.`,b:'Design and Product tab: captured buyer wishes'}
+];
+function ask(q){
+  const box=$('#answer'); box.classList.add('on');
+  box.innerHTML=`<div class="who">EDISON INSIGHT</div><div class="dots"><span></span><span></span><span></span></div>`;
+  const hit=A.find(x=>x.m.test(q));
+  setTimeout(()=>{
+    box.innerHTML=`<div class="who">EDISON INSIGHT · "${q.replace(/[<>&"]/g,'')}"</div>`+
+     (hit?`<div>${hit.a}</div><div class="basis">Based on: ${hit.b}. Sample data.</div>`
+         :`<div>In this sample version I can answer questions about leads at risk, who to call, competitor offers, the quarter forecast, conversion, campaigns and buyer wishes. Try one of the questions above.</div>`);
+  },1100);
+}
+$$('[data-q]').forEach(c=>c.onclick=()=>{$('#askIn').value=c.dataset.q;ask(c.dataset.q)});
+$('#askForm').onsubmit=e=>{e.preventDefault();const q=$('#askIn').value.trim();if(q)ask(q)};
+
+/* keyboard: arrows move through the demo path */
+const order=['start','inbox','profile','compare','dash'];
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  const i=order.indexOf((location.hash||'#start').slice(1));
+  if(e.key==='ArrowRight'&&i<order.length-1)go(order[i+1]);
+  if(e.key==='ArrowLeft'&&i>0)go(order[i-1]);
+});
+go(order.includes(location.hash.slice(1))?location.hash.slice(1):'start');
+</script>
+</body>
+</html>
